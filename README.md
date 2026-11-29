@@ -4,7 +4,7 @@
 
 ## Example of code running results:
 
-Run it using 'mpiexec-np 3 Project1.exe', and the output is as follows:
+Run test.cpp using 'mpiexec-np 3 Project1.exe', and the output is as follows:
 
 ```
 G:\Параллельное программирование\MPI_Test\Project1\x64\Debug>mpiexec -np 3 Project1.exe
