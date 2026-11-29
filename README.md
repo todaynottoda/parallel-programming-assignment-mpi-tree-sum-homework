@@ -22,7 +22,9 @@ Step 2: process 0 received 7.0 from process 2, new sum = 10.0
 === Final total sum = 10.0 ===
 ```
 
-For 3 processes we have:
+For 3 and 5 processes we have:
+
+![运行结果](output.jpg)
 
 ```
 G:\Параллельное программирование\MPI_Test\Project1\x64\Debug>mpiexec -np 3 Project1.exe
@@ -37,7 +39,6 @@ Step 2: process 0 received 3.0 from process 2, new sum = 6.0
 === Final total sum = 6.0 ===
 ```
 
-For 5 processes we have:
 
 ```
 G:\Параллельное программирование\MPI_Test\Project1\x64\Debug>mpiexec -np 5 Project1.exe
