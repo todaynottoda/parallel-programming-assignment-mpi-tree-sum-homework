@@ -1,49 +1,41 @@
-#include <mpi.h>
-#include <stdio.h>
+#include <mpi.h>    // Подключение заголовочного файла библиотеки MPI
+#include <stdio.h>  // Подключение стандартной библиотеки ввода-вывода (для printf)
 
-int main(int argc, char** argv) {
-    MPI_Init(&argc, &argv);
+int main(int argc, char** argv) {           // Главная функция программы
+    MPI_Init(&argc, &argv);                 // Инициализация среды MPI
 
-    int rank, size;
-    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
-    MPI_Comm_size(MPI_COMM_WORLD, &size);
+    int rank, size;                         // Объявление переменных: номер процесса и общее число процессов
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);   // Получение номера текущего процесса (rank)
+    MPI_Comm_size(MPI_COMM_WORLD, &size);   // Получение общего количества процессов (size)
 
-    // 每个进程先计算自己的"局部和"
-    // 这里为了演示，用 rank+1 作为局部数据；实际中可以是任意局部计算结果
-    double local_sum = rank + 1.0;
+    double local_sum = rank + 1.0;          // Вычисление локальной суммы каждым процессом (для демонстрации: rank + 1)
+    printf("Process %d: initial local_sum = %.1f\n", rank, local_sum); // Вывод начального значения локальной суммы
+    fflush(stdout);                         // Принудительный сброс буфера вывода, чтобы сообщения не перемешивались
 
-    printf("Process %d: initial local_sum = %.1f\n", rank, local_sum);
-    fflush(stdout);
-
-    // 树形归约：step = 1, 2, 4, 8, ...
-    for (int step = 1; step < size; step *= 2) {
-
-        if (rank % (2 * step) == 0) {
-            // 我是接收者：等待 rank+step 发来的局部和
-            if (rank + step < size) {
-                double received;
+    for (int step = 1; step < size; step *= 2) { // Цикл древовидной редукции: шаг удваивается на каждой итерации
+        if (rank % (2 * step) == 0) {            // Проверка: является ли текущий процесс принимающим (получателем)
+            if (rank + step < size) {            // Проверка, чтобы не выйти за пределы числа процессов
+                double received;                 // Переменная для хранения принятого значения
                 MPI_Recv(&received, 1, MPI_DOUBLE, rank + step, 0,
-                    MPI_COMM_WORLD, MPI_STATUS_IGNORE);
-                local_sum += received;
+                         MPI_COMM_WORLD, MPI_STATUS_IGNORE); // Приём сообщения от процесса rank + step
+                local_sum += received;           // Добавление принятого значения к локальной сумме
                 printf("Step %d: process %d received %.1f from process %d, new sum = %.1f\n",
-                    step, rank, received, rank + step, local_sum);
-                fflush(stdout);
+                       step, rank, received, rank + step, local_sum); // Вывод информации о приёме
+                fflush(stdout);                  // Сброс буфера вывода
             }
-        }
-        else if (rank % (2 * step) == step) {
-            // 我是发送者：把自己的局部和发给 rank-step
-            MPI_Send(&local_sum, 1, MPI_DOUBLE, rank - step, 0, MPI_COMM_WORLD);
+        } else if (rank % (2 * step) == step) {  // Проверка: является ли текущий процесс отправляющим
+            MPI_Send(&local_sum, 1, MPI_DOUBLE, rank - step, 0, MPI_COMM_WORLD); // Отправка локальной суммы процессу rank - step
             printf("Step %d: process %d sent %.1f to process %d\n",
-                step, rank, local_sum, rank - step);
-            fflush(stdout);
+                   step, rank, local_sum, rank - step); // Вывод информации об отправке
+            fflush(stdout);                      // Сброс буфера вывода
         }
     }
 
-    if (rank == 0) {
-        printf("\n=== Final total sum = %.1f ===\n", local_sum);
-        fflush(stdout);
+    if (rank == 0) {                         // Только процесс с номером 0 выводит итоговый результат
+        printf("\n=== Final total sum = %.1f ===\n", local_sum); // Вывод итоговой суммы
+        fflush(stdout);                      // Сброс буфера вывода
     }
 
-    MPI_Finalize();
-    return 0;
+    MPI_Finalize();                          // Завершение работы среды MPI
+    return 0;                                // Успешное завершение программы
 }
